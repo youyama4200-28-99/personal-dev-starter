@@ -1,0 +1,6 @@
+interface:
+  display_name: "アプリの初期構築"
+  short_description: "新規作成と既存アプリを見分け、初回起動までの環境を整える"
+  default_prompt: "$project-bootstrap このリポジトリの構成を調べて初回起動を確認してください。"
+policy:
+  allow_implicit_invocation: false

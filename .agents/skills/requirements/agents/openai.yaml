@@ -1,0 +1,6 @@
+interface:
+  display_name: "要件整理"
+  short_description: "アプリの目的と対象範囲を整理し、検証できる受入条件を定める"
+  default_prompt: "$requirements この機能の初版に含める範囲と受入条件を整理してください。"
+policy:
+  allow_implicit_invocation: false

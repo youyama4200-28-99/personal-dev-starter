@@ -1,0 +1,6 @@
+interface:
+  display_name: "コードレビュー"
+  short_description: "変更差分を追跡し、再現条件と影響が明確な不具合を優先して報告する"
+  default_prompt: "$code-review この差分をレビューし、回帰の条件と影響を示してください。"
+policy:
+  allow_implicit_invocation: false

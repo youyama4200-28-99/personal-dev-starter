@@ -1,0 +1,43 @@
+{
+  "repository": "https://github.com/obra/superpowers",
+  "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+  "license": "MIT",
+  "licenseFile": "licenses/superpowers-MIT.txt",
+  "adaptations": [
+    {
+      "source": "skills/systematic-debugging/SKILL.md",
+      "local": "optional-skills/systematic-debugging/SKILL.md"
+    },
+    {
+      "source": "skills/verification-before-completion/SKILL.md",
+      "local": ".agents/skills/verification/SKILL.md"
+    },
+    {
+      "source": "skills/systematic-debugging/root-cause-tracing.md",
+      "local": "optional-skills/systematic-debugging/references/root-cause-tracing.md"
+    },
+    {
+      "source": "skills/systematic-debugging/condition-based-waiting.md",
+      "local": "optional-skills/systematic-debugging/references/condition-based-waiting.md"
+    },
+    {
+      "source": "skills/systematic-debugging/defense-in-depth.md",
+      "local": "optional-skills/systematic-debugging/references/defense-in-depth.md"
+    }
+  ],
+  "changes": "日本語で再構成。固有のスキル依存と自動実行を除外し、検証範囲、変更の保護、アプリ向けの例を追加。",
+  "history": [
+    {
+      "date": "2026-12-10",
+      "changes": "systematic-debugging の基本手順を最小再現・原因確認・修正に応じた確認に限定。verification への参照を外し、同条件の証拠を再利用。verification は明示指定時のみ起動。"
+    },
+    {
+      "changes": "配布版 v1.0.0。全件を明示指定に限定。systematic-debugging と code-review を任意導入に移し、初期構築から要件整理への強制参照を解除。local は配布版での位置を示す。",
+      "date": "2026-12-10"
+    }
+  ],
+  "inspirations": {
+    "requirements": "skills/brainstorming/SKILL.md",
+    "code-review": "skills/requesting-code-review/SKILL.md"
+  }
+}

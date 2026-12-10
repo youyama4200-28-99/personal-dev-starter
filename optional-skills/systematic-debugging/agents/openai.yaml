@@ -1,0 +1,6 @@
+interface:
+  display_name: "不具合の原因調査"
+  short_description: "再現条件を絞り、仮説を検証して根本原因と回帰防止策を特定する"
+  default_prompt: "$systematic-debugging この失敗の再現条件と根本原因を調べてください。"
+policy:
+  allow_implicit_invocation: false

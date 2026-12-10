@@ -1,0 +1,6 @@
+interface:
+  display_name: "完了前の検証"
+  short_description: "変更後の実行結果を受入条件に照らし、未確認の範囲を明示する"
+  default_prompt: "$verification 今回の変更を検証し、結果と未確認事項を報告してください。"
+policy:
+  allow_implicit_invocation: false
