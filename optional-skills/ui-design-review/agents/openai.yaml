@@ -1,0 +1,6 @@
+interface:
+  display_name: "UIの操作性レビュー"
+  short_description: "既存画面の使いにくさを発生条件と影響から調べる"
+  default_prompt: "$ui-design-review 保存に失敗した後の入力保持と再試行をレビューしてください。"
+policy:
+  allow_implicit_invocation: false

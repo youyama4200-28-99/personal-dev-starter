@@ -1,0 +1,6 @@
+interface:
+  display_name: "Webアプリの操作テスト"
+  short_description: "ブラウザで入力・保存・エラー復帰を確認する"
+  default_prompt: "$webapp-testing 対象画面で保存成功と入力エラーをブラウザで確認してください。"
+policy:
+  allow_implicit_invocation: false

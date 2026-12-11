@@ -1,0 +1,6 @@
+interface:
+  display_name: "既存画面の視覚改善"
+  short_description: "主操作を保ち、情報の強弱と余白を整える"
+  default_prompt: "$impeccable この画面の主操作を保ち、情報の強弱と余白を整えてください。"
+policy:
+  allow_implicit_invocation: false
