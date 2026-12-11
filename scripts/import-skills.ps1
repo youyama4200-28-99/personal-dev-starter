@@ -6,7 +6,7 @@ param(
     [string] $TargetPath,
 
     [ValidateNotNullOrEmpty()]
-    [ValidateSet('project-bootstrap', 'requirements', 'verification', 'personal-ui-design', 'desktop-app-design', 'systematic-debugging', 'code-review', 'development-loop', 'skill-extraction', 'skill-evaluation', IgnoreCase = $false)]
+    [ValidateSet('project-bootstrap', 'requirements', 'verification', 'personal-ui-design', 'desktop-app-design', 'systematic-debugging', 'code-review', 'development-loop', 'skill-extraction', 'skill-evaluation', 'ui-design-review', 'impeccable', 'webapp-testing', IgnoreCase = $false)]
     [string[]] $Skills = @('project-bootstrap', 'requirements', 'verification', 'personal-ui-design', 'desktop-app-design'),
 
     [switch] $Apply
@@ -73,9 +73,9 @@ foreach ($name in ($selection | Select-Object -Unique)) {
         Write-Warning '知見抽出の競合を解消してから開発ループを追加してください。'
         continue
     }
-    $folder = if ($name -in 'systematic-debugging', 'code-review', 'development-loop', 'skill-extraction', 'skill-evaluation') { 'optional-skills' } else { '.agents/skills' }
+    $folder = if ($name -in 'systematic-debugging', 'code-review', 'development-loop', 'skill-extraction', 'skill-evaluation', 'ui-design-review', 'impeccable', 'webapp-testing') { 'optional-skills' } else { '.agents/skills' }
     $files = @('SKILL.md', 'agents/openai.yaml')
-    if ($name -in 'personal-ui-design', 'desktop-app-design') { $files += 'LICENSE.txt' }
+    if ($name -in 'personal-ui-design', 'desktop-app-design', 'impeccable', 'webapp-testing') { $files += 'LICENSE.txt' }
     if ($name -eq 'systematic-debugging') {
         $files += @('references/condition-based-waiting.md', 'references/defense-in-depth.md', 'references/root-cause-tracing.md')
     }
