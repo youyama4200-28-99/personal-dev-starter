@@ -1,0 +1,6 @@
+interface:
+  display_name: "知見抽出"
+  short_description: "指定された開発記録から再現可能な手順を抽出し、新規候補または改善案を作る。"
+  default_prompt: "$skill-extraction 今回の記録から再利用できる手順を抽出してください。"
+policy:
+  allow_implicit_invocation: false

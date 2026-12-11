@@ -2,7 +2,7 @@
 
 1. [GitHub のテンプレート作成手順](https://docs.github.com/ja/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template) に沿い、テンプレートの既定ブランチからアプリごとに非公開リポジトリを作ります。
 2. GitHub で作成先の Private 表示を確認し、アプリ側の Code から URL をコピーしてクローンします。ローカルで git remote -v を確認します。
-3. クローンしたルートを Codex で開き、新しいセッションで目的・利用端末・最初の機能を伝えます。必要な SDK は技術選定後に準備します。
+3. アプリ用クローン内で `git rev-parse --show-toplevel` を実行し、表示されたフォルダを Codex で開きます。上の階層を開いた場合は作成先をクローン内に合わせます。新しいセッションで目的・利用端末・最初の機能を伝えます。
 4. 初回起動後に必要なバージョン、起動コマンド、テスト方法を README に記録します。秘密値はコミットせず、設定例にはダミー値だけを使います。
 
 共通規約は [AGENTS.md](../AGENTS.md) にあります。端末のグローバル設定は変更しません。配布構成の検査は PowerShell 7 で `./scripts/validate.ps1` を実行します。アプリのビルドや動作試験は別途行ってください。

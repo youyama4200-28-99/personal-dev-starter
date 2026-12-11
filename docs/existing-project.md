@@ -10,7 +10,7 @@ git -C $target status --short
 git -C $target status --short
 ```
 
-既定は一覧表示のみです。-Apply で標準3件と共通規約の不足分を追加します。既存 AGENTS.md は手動統合します。既存スキルと内容が異なる場合はそのスキル全体を保留します。出典とライセンスも一緒に追加し、内容が競合したら導入を止めます。配布元一覧の local はテンプレート上の位置です。
+既定は一覧表示のみです。-Apply で標準5件と共通規約の不足分を追加します。既存 AGENTS.md は手動統合します。既存スキルと内容が異なる場合はそのスキル全体を保留します。出典とライセンスも一緒に追加し、内容が競合したら導入を止めます。配布元一覧の local はテンプレート上の位置です。
 
 ## 任意スキル
 
@@ -20,6 +20,8 @@ git -C $target status --short
 ```
 
 指定したスキルのみを対象にします。テンプレートから作ったアプリ内で任意スキルを有効にする場合は対象を `.` にします。新しいセッションで `$systematic-debugging` または `$code-review` を明示します。
+
+開発ループは `./scripts/import-skills.ps1 -TargetPath $target -Skills development-loop -Apply` で追加します。終了時に使う知見抽出も同時に導入します。候補の比較評価が必要になった段階で `-Skills skill-evaluation` を指定します。
 
 ## 更新
 

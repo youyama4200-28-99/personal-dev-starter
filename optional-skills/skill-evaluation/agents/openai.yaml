@@ -1,0 +1,6 @@
+interface:
+  display_name: "スキル評価"
+  short_description: "明示指定された候補の効果と安全性を対照実験で評価する。"
+  default_prompt: "$skill-evaluation 指定した候補をスキルなしの場合と比較してください。"
+policy:
+  allow_implicit_invocation: false

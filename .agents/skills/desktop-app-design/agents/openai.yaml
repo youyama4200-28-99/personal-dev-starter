@@ -1,0 +1,6 @@
+interface:
+  display_name: "デスクトップUI設計"
+  short_description: "デスクトップ向けアプリの情報と操作を整理し、実画面で確認する"
+  default_prompt: "$desktop-app-design この画面を設計し、主要操作と狭い幅での表示を確認してください。"
+policy:
+  allow_implicit_invocation: false

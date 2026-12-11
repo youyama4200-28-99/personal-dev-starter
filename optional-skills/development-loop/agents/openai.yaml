@@ -1,0 +1,6 @@
+interface:
+  display_name: "開発ループ"
+  short_description: "実装と検証の反復、停止判断、終了時の知見抽出を明示依頼されたときに使う。"
+  default_prompt: "$development-loop 指定した開発課題を検証しながら解決してください。"
+policy:
+  allow_implicit_invocation: false

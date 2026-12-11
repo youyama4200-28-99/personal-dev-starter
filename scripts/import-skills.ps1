@@ -6,8 +6,8 @@ param(
     [string] $TargetPath,
 
     [ValidateNotNullOrEmpty()]
-    [ValidateSet('project-bootstrap', 'requirements', 'verification', 'systematic-debugging', 'code-review', IgnoreCase = $false)]
-    [string[]] $Skills = @('project-bootstrap', 'requirements', 'verification'),
+    [ValidateSet('project-bootstrap', 'requirements', 'verification', 'personal-ui-design', 'desktop-app-design', 'systematic-debugging', 'code-review', 'development-loop', 'skill-extraction', 'skill-evaluation', IgnoreCase = $false)]
+    [string[]] $Skills = @('project-bootstrap', 'requirements', 'verification', 'personal-ui-design', 'desktop-app-design'),
 
     [switch] $Apply
 )
@@ -46,7 +46,9 @@ function Get-ImportEntry([string] $From, [string] $To) {
     if ($kind -eq 'Missing') {
         $status = 'Add'
     } elseif ($kind -eq 'File' -and
-        (Get-FileHash -LiteralPath $source).Hash -eq (Get-FileHash -LiteralPath $destination).Hash) {
+        [string]::Equals([IO.File]::ReadAllText($source).Replace("`r`n", "`n"),
+                         [IO.File]::ReadAllText($destination).Replace("`r`n", "`n"),
+                         [StringComparison]::Ordinal)) {
         $status = 'Same'
     }
     [pscustomobject]@{ Source = $source; Destination = $destination; Relative = $To; Status = $status }
@@ -63,9 +65,17 @@ $metadata = foreach ($path in 'third-party/licenses/superpowers-MIT.txt', 'third
 }
 
 $plan = @()
-foreach ($name in ($Skills | Select-Object -Unique)) {
-    $folder = if ($name -in 'systematic-debugging', 'code-review') { 'optional-skills' } else { '.agents/skills' }
+$selection = @($Skills)
+if ('development-loop' -in $selection) { $selection = @('skill-extraction') + $selection }
+$blocked = @()
+foreach ($name in ($selection | Select-Object -Unique)) {
+    if ($name -eq 'development-loop' -and 'skill-extraction' -in $blocked) {
+        Write-Warning '知見抽出の競合を解消してから開発ループを追加してください。'
+        continue
+    }
+    $folder = if ($name -in 'systematic-debugging', 'code-review', 'development-loop', 'skill-extraction', 'skill-evaluation') { 'optional-skills' } else { '.agents/skills' }
     $files = @('SKILL.md', 'agents/openai.yaml')
+    if ($name -in 'personal-ui-design', 'desktop-app-design') { $files += 'LICENSE.txt' }
     if ($name -eq 'systematic-debugging') {
         $files += @('references/condition-based-waiting.md', 'references/defense-in-depth.md', 'references/root-cause-tracing.md')
     }
@@ -74,6 +84,7 @@ foreach ($name in ($Skills | Select-Object -Unique)) {
     }
     $conflicts = @($entries | Where-Object Status -eq Conflict)
     if ($conflicts.Count) {
+        $blocked += $name
         Write-Warning "競合のため $name 全体をスキップします。 $($conflicts.Relative -join ', ')"
         continue
     }
