@@ -15,10 +15,6 @@ $optional = 'systematic-debugging','code-review','development-loop','skill-extra
 $standard = 'project-bootstrap','requirements','verification','personal-ui-design','desktop-app-design'
 $optionalNames = @(Get-ChildItem -LiteralPath (Join-Path $root 'optional-skills') -Directory -Force).Name
 if (Compare-Object $optional $optionalNames) { throw '任意スキルの一覧が配布構成と一致しません。' }
-$activeNames = @(Get-ChildItem -LiteralPath (Join-Path $root '.agents/skills') -Directory -Force).Name
-foreach ($name in $activeNames) {
-    if ($name -notin ($standard + $optional)) { Write-Verbose "利用者が追加したスキル $name" }
-}
 foreach ($name in ($standard + $optional)) {
     $folders = @('.agents/skills')
     if ($name -in $optional) {
