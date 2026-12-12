@@ -1,16 +1,26 @@
 # 既存アプリへの追加と更新
 
-信頼できるテンプレートのタグを別フォルダにクローンします。PowerShell 7 でそのルートを開き、対象アプリの作業差分を確認してから実行します。
+信頼できるタグを指定し、スターターを対象アプリとは別のフォルダーにクローンします。PowerShell 7 でスターターのルートを開き、対象パスがアプリの Git ルートを指していることと、作業差分を確認します。
 
 ```powershell
 $target = '../my-app'
+git -C $target rev-parse --show-toplevel
 git -C $target status --short
+./scripts/validate.ps1
 ./scripts/import-skills.ps1 -TargetPath $target
+```
+
+追加予定と競合を確認してから適用します。
+
+```powershell
 ./scripts/import-skills.ps1 -TargetPath $target -Apply
+./scripts/import-skills.ps1 -TargetPath $target
 git -C $target status --short
 ```
 
-既定は一覧表示のみです。-Apply で選定役を含む標準6件と共通規約の不足分を追加します。既存 AGENTS.md は手動統合します。既存スキルと内容が異なる場合はそのスキル全体を保留します。出典とライセンスも一緒に追加し、内容が競合したら導入を止めます。配布元一覧の local はテンプレート上の位置です。
+既定は一覧表示のみです。`-Skills` を省略した標準導入では、選定役を含む6件と、対象に `AGENTS.md` がない場合は共通規約を追加します。内容が異なる既存スキルは一式が保留されます。出典一覧とライセンスも導入の対象で、これらが競合した場合は処理が停止します。配布元一覧の `local` はスターター内の位置です。
+
+`validate.ps1` はスターターの構成を検査します。標準導入の結果は適用後の一覧と対象アプリの差分で確認し、新しい Codex セッションで使うスキルを明示します。
 
 ## 選定役だけを追加する
 
@@ -40,4 +50,32 @@ git -C $target status --short
 
 ## 更新
 
-新しいタグのテンプレートから同じ一覧表示を再実行します。既存ファイルの差分は `git diff --no-index -- <配布元ファイル> <導入済みファイル>` で確認し、必要な変更を手動で統合します。出典の更新では導入済みの改変履歴も残します。自動同期、削除、コミット、送信は行いません。
+更新に使うスターターのルートから、上と同じプレビューを実行します。既存ファイルに競合があれば、アプリ固有の変更を保って必要な差分を手動で取り込みます。以下の `git diff --no-index` では、アプリ側の行が `-`、スターター側の行が `+` です。終了コード1は差分あり、0は差分なしを示します。出典を更新する場合は、既存の固定版、ライセンス、改変履歴も確認してください。
+
+### 共通規約を手動で統合する
+
+既存の `AGENTS.md` がある場合、スターターのルートで次の差分を確認します。
+
+```powershell
+git diff --no-index -- (Join-Path $target 'AGENTS.md') ./AGENTS.md
+```
+
+必要なら [低コストモデルで実装するとき](../AGENTS.md#低コストモデルで実装するとき) の節を対象側へ取り込みます。既存の実装、検証、委譲、承認の規約を読み、重複や食い違いがあれば統合先の文言を調整してください。指針を特定の依頼にだけ適用する方法は [利用例](skill-usage-guide.md#低コストモデルに既存データを扱う実装を頼む)を参照してください。
+
+### 導入済みの verification を手動で更新する
+
+`$verification` を導入済みの場合は、本文と Codex 設定の差分を確認します。
+
+```powershell
+$verification = '.agents/skills/verification'
+git diff --no-index -- (Join-Path $target "$verification/SKILL.md") "$verification/SKILL.md"
+git diff --no-index -- (Join-Path $target "$verification/agents/openai.yaml") "$verification/agents/openai.yaml"
+```
+
+対象アプリの `SKILL.md` の「実施と判定」で、条件ごとの結果報告を定める箇所に次の一文を加えます。同等の記載があればその記載を利用します。
+
+> 複数の受入条件がある場合は、各条件を検査結果と対応付け、既存検査で確認できない条件を明示する。
+
+配布版と同じ明示指定にするには、`agents/openai.yaml` の `policy` 配下で `allow_implicit_invocation` を `false` にします。既存の表示設定なども確認してください。アプリ独自の変更を残すと再実行時も競合が表示されます。意図した差分だけが残っていることを確認し、新しい Codex セッションで [受入条件の再確認例](skill-usage-guide.md#標準6件)を試します。
+
+`$verification` をまだ導入していない場合は、スターターのルートで `./scripts/import-skills.ps1 -TargetPath $target -Skills verification` をプレビューし、内容を確認して `-Apply` を付けて適用します。
