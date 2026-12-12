@@ -1,0 +1,15 @@
+[
+  {"name":"requirements","use":"初版の範囲、仕様や受入条件の具体化、実装を左右する要件の整理","exclude":"仕様確定済みの小変更、選定に必要な情報が足りないだけの場合","requires":[]},
+  {"name":"project-bootstrap","use":"新規アプリの雛形、クローン後の依存導入・初回起動","exclude":"環境情報の照会のみ、既存アプリの機能追加","requires":[]},
+  {"name":"verification","use":"完了主張を裏付ける追加検証、受入条件の再確認","exclude":"通常の実装に伴う確認、原因調査、ブラウザ操作だけの試験","requires":[]},
+  {"name":"personal-ui-design","use":"スマートフォン向けWeb・ネイティブの画面設計、実装、再設計","exclude":"端末未定、指摘だけ、既存の視覚調整だけ","requires":[]},
+  {"name":"desktop-app-design","use":"PC向けWeb・ネイティブの画面設計、実装、再設計","exclude":"端末未定、指摘だけ、既存の視覚調整だけ","requires":[]},
+  {"name":"systematic-debugging","use":"予期しない動作やテスト・ビルド失敗の原因切り分け","exclude":"原因と修正内容が既知、差分の点検だけ","requires":[]},
+  {"name":"code-review","use":"PRや変更差分の欠陥、回帰、互換性の点検","exclude":"実行確認だけ、画面の使い勝手だけ","requires":[]},
+  {"name":"development-loop","use":"実装と検証を停止条件まで反復し、終了時に知見を抽出する依頼","exclude":"単発の修正、過去の記録だけの分析","requires":["skill-extraction"]},
+  {"name":"skill-extraction","use":"指定した開発記録から再利用できる手順や改善候補を抽出","exclude":"開発ループに含まれる終了処理だけ、候補の比較のみ","requires":[]},
+  {"name":"skill-evaluation","use":"特定のスキル候補の効果や安全性を対照実験で評価","exclude":"アプリ自体のテスト、候補の発見だけ","requires":[]},
+  {"name":"ui-design-review","use":"実装画面の操作性、可読性、アクセシビリティ、状態遷移の評価と指摘","exclude":"コード差分だけ、見た目の修正だけ","requires":[]},
+  {"name":"impeccable","use":"既存の主操作を保ちながら余白、視覚的な密度、情報の優先順位を改善","exclude":"新規設計、評価だけ、動作修正だけ","requires":[]},
+  {"name":"webapp-testing","use":"ローカルWebをブラウザで操作し入力、保存、復帰などの挙動を試験","exclude":"ネイティブアプリ、単体テスト、画面の講評だけ","requires":[]}
+]

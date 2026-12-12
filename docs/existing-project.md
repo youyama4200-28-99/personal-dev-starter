@@ -10,7 +10,22 @@ git -C $target status --short
 git -C $target status --short
 ```
 
-既定は一覧表示のみです。-Apply で標準5件と共通規約の不足分を追加します。既存 AGENTS.md は手動統合します。既存スキルと内容が異なる場合はそのスキル全体を保留します。出典とライセンスも一緒に追加し、内容が競合したら導入を止めます。配布元一覧の local はテンプレート上の位置です。
+既定は一覧表示のみです。-Apply で選定役を含む標準6件と共通規約の不足分を追加します。既存 AGENTS.md は手動統合します。既存スキルと内容が異なる場合はそのスキル全体を保留します。出典とライセンスも一緒に追加し、内容が競合したら導入を止めます。配布元一覧の local はテンプレート上の位置です。
+
+## 選定役だけを追加する
+
+対象にスクリプトがない場合も、対応する配布版のルートから実行します。既存案件への自動配信はありません。
+
+```powershell
+$target = '../my-app'
+./scripts/validate.ps1
+./scripts/import-skills.ps1 -TargetPath $target -Skills skill-selector
+./scripts/import-skills.ps1 -TargetPath $target -Skills skill-selector -Apply
+./scripts/import-skills.ps1 -TargetPath $target -Skills skill-selector
+git -C $target status --short
+```
+
+再表示で本文・設定・カタログが同一と確認できたら、対象で新しいセッションを開き `$skill-selector 現在のプロジェクトを調査し、次の作業に使うスキルを提案してください` と依頼します。配布版の検査だけでは別フォルダへの導入は確認できません。既存の規約や個別スキルの設定は保持されます。
 
 ## 任意スキル
 

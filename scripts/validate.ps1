@@ -16,7 +16,28 @@ $adaptations = @{
     impeccable = @('pbakaus/impeccable/tree/bc91dceb9443dfa14e8c2f4b1e50cfeb30a8d382', 'Copyright 2025 Paul Bakaus')
     'webapp-testing' = @('anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0', 'Copyright 2026 Anthropic, PBC.')
 }
-$standard = 'project-bootstrap','requirements','verification','personal-ui-design','desktop-app-design'
+$standard = 'skill-selector','project-bootstrap','requirements','verification','personal-ui-design','desktop-app-design'
+$installed = @(Get-ChildItem -LiteralPath (Join-Path $root '.agents/skills') -Directory -Force).Name
+foreach ($name in $installed) {
+    if ($name -cnotin ($standard + $optional)) { throw "未登録のスキル $name" }
+}
+$catalog = Read-StarterFile '.agents/skills/skill-selector/references/catalog.json' | ConvertFrom-Json -NoEnumerate
+$expected = @($standard + $optional | Where-Object { $_ -ne 'skill-selector' })
+if ($catalog -isnot [array] -or $catalog.Count -ne $expected.Count -or
+    (Compare-Object $expected $catalog.name -CaseSensitive)) { throw 'カタログと選定対象が一致しません。' }
+foreach ($entry in $catalog) {
+    foreach ($field in 'name','use','exclude') {
+        if ($entry.$field -isnot [string] -or [string]::IsNullOrWhiteSpace($entry.$field)) {
+            throw "カタログ項目の不備 $field"
+        }
+    }
+    $deps = $entry.requires
+    if ($deps -isnot [array] -or
+        ($entry.name -eq 'development-loop' -and ($deps.Count -ne 1 -or $deps[0] -cne 'skill-extraction')) -or
+        ($entry.name -ne 'development-loop' -and $deps.Count -ne 0)) {
+        throw "インポート時の依存関係と不一致 $($entry.name)"
+    }
+}
 $optionalNames = @(Get-ChildItem -LiteralPath (Join-Path $root 'optional-skills') -Directory -Force).Name
 if (Compare-Object $optional $optionalNames) { throw '任意スキルの一覧が配布構成と一致しません。' }
 foreach ($name in ($standard + $optional)) {
@@ -59,4 +80,4 @@ if ($source.commit -ne '22f0b463e7a5e579904dd6211a520321035526f7' -or $source.li
     (Read-StarterFile "third-party/$($source.licenseFile)") -notmatch 'Copyright \(c\) 2025 Jesse Vincent') { throw '出典またはライセンスの不備' }
 foreach ($entry in $source.adaptations) { $null = Read-StarterFile $entry.local }
 $null = Read-StarterFile 'scripts/import-skills.ps1'
-Write-Output '配布構成の検査に合格しました。標準5件、任意8件、明示指定、内部リンク、出典と著作権表示を確認しました。'
+Write-Output '配布構成の検査に合格しました。標準6件、任意8件、選定対象13件、依存関係、明示指定、内部リンク、出典と著作権表示を確認しました。'
