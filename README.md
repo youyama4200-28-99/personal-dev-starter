@@ -8,7 +8,7 @@
 
 使う手順に迷ったら `$skill-selector Androidの資格試験アプリを作りたい。問題演習と復習に必要な手順を選んでください` と依頼します。13件から利用順、理由、導入状況と次の依頼例を提案します。選定だけでファイルや設定は変わりません。
 
-[新規アプリの始め方](docs/getting-started.md) · [既存アプリへの追加と更新](docs/existing-project.md) · [スキル選定の根拠](docs/skill-selection.md) · [変更履歴](CHANGELOG.md)
+[スキル利用ガイド（全14件・組み合わせ例）](docs/skill-usage-guide.md) · [新規アプリの始め方](docs/getting-started.md) · [既存アプリへの追加と更新](docs/existing-project.md) · [スキル選定の根拠](docs/skill-selection.md) · [変更履歴](CHANGELOG.md)
 
 画面を設計するときはスマホ用の `$personal-ui-design` またはPC用の `$desktop-app-design` を指定します。両方に Anthropic の frontend-design の指針を取り込み、各フォルダーに Apache 2.0 ライセンスを同梱しています。
 
