@@ -1,0 +1,6 @@
+interface:
+  display_name: "案件別スキル選定"
+  short_description: "案件の目的、端末、進行状況から使うスキルと順番を提案する"
+  default_prompt: "$skill-selector 今の案件に必要なスキルと利用順序を提案してください。"
+policy:
+  allow_implicit_invocation: false
