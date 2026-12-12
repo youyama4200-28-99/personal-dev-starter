@@ -10,7 +10,7 @@ function Read-StarterFile([string]$relative) {
 if ((Read-StarterFile 'AGENTS.md') -match 'SKILL\.md|\.agents/|optional-skills|\$(verification|requirements|project-bootstrap|systematic-debugging|code-review)') {
     throw '共通規約にスキルの参照が含まれています。'
 }
-$docs = @('README.md','CHANGELOG.md','docs/getting-started.md','docs/skill-selection.md','docs/existing-project.md')
+$docs = @('README.md','CHANGELOG.md','docs/getting-started.md','docs/skill-selection.md','docs/skill-usage-guide.md','docs/existing-project.md')
 $optional = 'systematic-debugging','code-review','development-loop','skill-extraction','skill-evaluation','ui-design-review','impeccable','webapp-testing'
 $adaptations = @{
     impeccable = @('pbakaus/impeccable/tree/bc91dceb9443dfa14e8c2f4b1e50cfeb30a8d382', 'Copyright 2025 Paul Bakaus')
