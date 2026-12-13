@@ -52,6 +52,30 @@ git -C $target status --short
 
 更新に使うスターターのルートから、上と同じプレビューを実行します。既存ファイルに競合があれば、アプリ固有の変更を保って必要な差分を手動で取り込みます。以下の `git diff --no-index` では、アプリ側の行が `-`、スターター側の行が `+` です。終了コード1は差分あり、0は差分なしを示します。出典を更新する場合は、既存の固定版、ライセンス、改変履歴も確認してください。
 
+### 判断規則と承認例の手順を取り込む
+
+v1.2.0 から更新するときは、次の3件のうち導入済みの本文を比較します。スターターのルートで `$target` にアプリのGitルートを指定して実行してください。読み取りだけで変更は加えません。
+
+```powershell
+foreach ($name in 'requirements', 'verification', 'code-review') {
+    $installed = Join-Path $target ".agents/skills/$name/SKILL.md"
+    if (Test-Path -LiteralPath $installed -PathType Leaf) {
+        $source = if ($name -eq 'code-review') { 'optional-skills' } else { '.agents/skills' }
+        git diff --no-index -- $installed "$source/$name/SKILL.md"
+    }
+}
+```
+
+競合したスキルは `-Apply` でも一式が保留されます。アプリ固有の変更を残し、同等の記載がない箇所だけを手動で統合します。
+
+| 導入済みのスキル | 取り込む内容 |
+| --- | --- |
+| `requirements` | 重要な判断では規則と承認例を並べ、未承認の提案や適用範囲を区別する。 |
+| `verification` | 承認例に加えて別の境界入力を確認し、有効な検査結果を再利用する。 |
+| `code-review` | 実装とテストが同じ誤読を共有していないか点検する。未導入なら更新不要。 |
+
+この更新で `AGENTS.md` や起動設定の変更は不要です。比較を再実行して意図した差分だけが残ることを確認し、新しいCodexセッションで[利用例](skill-usage-guide.md#重要な判断を具体例で確かめる)を試します。以下は以前の版から更新する場合の手順です。
+
 ### 共通規約を手動で統合する
 
 既存の `AGENTS.md` がある場合、スターターのルートで次の差分を確認します。
