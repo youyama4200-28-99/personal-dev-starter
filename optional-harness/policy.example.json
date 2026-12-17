@@ -1,0 +1,18 @@
+{
+  "project": "example-app",
+  "version": "1",
+  "operation": "none",
+  "mode": "integrated",
+  "advice": false,
+  "data": [],
+  "protected": [],
+  "tests": [
+    "test.js"
+  ],
+  "sources": [
+    "app.js",
+    "change.js"
+  ],
+  "requireChange": true,
+  "contract": "const a=require('./app');require('node:assert/strict').equal(a.triple(6),18);\n"
+}

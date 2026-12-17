@@ -1,17 +1,37 @@
 #requires -Version 7.0
+[CmdletBinding()]
+param(
+    [ValidateNotNullOrEmpty()]
+    [string] $TargetPath,
+    [ValidateNotNullOrEmpty()]
+    [string[]] $Skills,
+    [switch] $Json
+)
+
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+. (Join-Path $PSScriptRoot 'skill-format.ps1')
+if (!$TargetPath -and ($PSBoundParameters.ContainsKey('Skills') -or $Json)) {
+    throw '-Skills と -Json は -TargetPath と一緒に指定してください。'
+}
 $root = Split-Path $PSScriptRoot -Parent
 function Read-StarterFile([string]$relative) {
     $path = Join-Path $root $relative
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "不足ファイル $relative" }
     return [IO.File]::ReadAllText($path)
 }
-if ((Read-StarterFile 'AGENTS.md') -match 'SKILL\.md|\.agents/|optional-skills|\$(verification|requirements|project-bootstrap|systematic-debugging|code-review)') {
+if ((Read-StarterFile 'AGENTS.md') -match 'SKILL\.md|\.agents/|optional-skills|\$(verification|requirements|project-bootstrap|feature-development|systematic-debugging|code-review)') {
     throw '共通規約にスキルの参照が含まれています。'
 }
-$docs = @('README.md','CHANGELOG.md','docs/getting-started.md','docs/skill-selection.md','docs/skill-usage-guide.md','docs/existing-project.md')
-$optional = 'systematic-debugging','code-review','development-loop','skill-extraction','skill-evaluation','ui-design-review','impeccable','webapp-testing'
+$docs = @('README.md','CHANGELOG.md','docs/getting-started.md','docs/skill-selection.md','docs/skill-usage-guide.md','docs/existing-project.md','optional-harness/README.md')
+foreach ($resource in @('gate.py','manage.py','receipts.py','demo.py','install-guardrails.ps1','decide-guardrails.ps1','check-guardrails.ps1','uninstall-guardrails.ps1',
+                        'test_contracts.py','test_receipts.py','test_turns.py','test_deadline.py','policy.example.json',
+                        'examples/migrate.policy.json','examples/migrate.answers.json','examples/replace.policy.json','examples/replace.answers.json')) {
+    $content = Read-StarterFile "optional-harness/$resource"
+    if (!$content.Trim()) { throw "空のハーネスファイル $resource" }
+    if ($resource.EndsWith('.json')) { $null = $content | ConvertFrom-Json -ErrorAction Stop }
+}
+$optional = 'feature-development','systematic-debugging','code-review','development-loop','skill-extraction','skill-evaluation','ui-design-review','impeccable','webapp-testing'
 $adaptations = @{
     impeccable = @('pbakaus/impeccable/tree/bc91dceb9443dfa14e8c2f4b1e50cfeb30a8d382', 'Copyright 2025 Paul Bakaus')
     'webapp-testing' = @('anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0', 'Copyright 2026 Anthropic, PBC.')
@@ -63,9 +83,7 @@ foreach ($name in ($standard + $optional)) {
             }
         }
         $yaml = Read-StarterFile "$dir/agents/openai.yaml"
-        if ($body -cnotmatch "(?m)^name: $name\r?$" -or $body -notmatch '(?m)^description: \S') { throw "スキル定義の不備 $dir" }
-        if ($yaml -cnotmatch '(?m)^policy:\r?\n  allow_implicit_invocation: false\r?$' -or
-            [regex]::Matches($yaml,'allow_implicit_invocation:').Count -ne 1) { throw "明示指定の設定不備 $dir" }
+        Assert-StarterSkillFormat $name $body $yaml
     }
 }
 foreach ($file in $docs) {
@@ -80,4 +98,11 @@ if ($source.commit -ne '22f0b463e7a5e579904dd6211a520321035526f7' -or $source.li
     (Read-StarterFile "third-party/$($source.licenseFile)") -notmatch 'Copyright \(c\) 2025 Jesse Vincent') { throw '出典またはライセンスの不備' }
 foreach ($entry in $source.adaptations) { $null = Read-StarterFile $entry.local }
 $null = Read-StarterFile 'scripts/import-skills.ps1'
-Write-Output '配布構成の検査に合格しました。標準6件、任意8件、選定対象13件、依存関係、明示指定、内部リンク、出典と著作権表示を確認しました。'
+if (!$Json) {
+    Write-Output "配布構成の検査に合格しました。標準$($standard.Count)件、任意$($optional.Count)件、選定対象$($expected.Count)件、カタログの依存関係、明示指定、内部リンク、出典と著作権表示を確認しました。"
+}
+if ($TargetPath) {
+    $verifyArgs = @{ TargetPath = $TargetPath; Verify = $true; Json = $Json }
+    if ($PSBoundParameters.ContainsKey('Skills')) { $verifyArgs.Skills = $Skills }
+    & (Join-Path $root 'scripts/import-skills.ps1') @verifyArgs
+}

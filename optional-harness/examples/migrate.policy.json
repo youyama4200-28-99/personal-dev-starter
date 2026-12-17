@@ -1,0 +1,21 @@
+{
+  "project": "fixture-migrate",
+  "operation": "migration",
+  "version": "1",
+  "mode": "integrated",
+  "data": [
+    "private.db"
+  ],
+  "sources": [],
+  "protected": [
+    "app.py",
+    "change.py"
+  ],
+  "tests": [
+    "check.py"
+  ],
+  "requireChange": true,
+  "contract": "",
+  "decisionRule": "notes-retain-v1",
+  "advice": false
+}

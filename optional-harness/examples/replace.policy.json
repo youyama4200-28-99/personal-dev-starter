@@ -1,0 +1,21 @@
+{
+  "project": "fixture-replace",
+  "operation": "restore",
+  "version": "1",
+  "mode": "integrated",
+  "data": [
+    "private.db"
+  ],
+  "sources": [],
+  "protected": [
+    "app.js",
+    "change.js"
+  ],
+  "tests": [
+    "test.js"
+  ],
+  "requireChange": true,
+  "contract": "",
+  "decisionRule": "notes-replace-v1",
+  "advice": false
+}

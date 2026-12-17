@@ -1,0 +1,6 @@
+interface:
+  display_name: "機能追加・改善"
+  short_description: "既存アプリに機能を追加し、新しい動作と維持すべき挙動を検証する"
+  default_prompt: "$feature-development 依頼した機能を既存の設計に沿って追加し、関連する従来の挙動も確認してください。"
+policy:
+  allow_implicit_invocation: false

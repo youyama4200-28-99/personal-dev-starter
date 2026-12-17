@@ -1,0 +1,5 @@
+{
+  "scope": "full",
+  "localOnlyRecords": "delete",
+  "duplicateIdPriority": "backup"
+}

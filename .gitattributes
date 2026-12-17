@@ -1,0 +1,14 @@
+# Keep shipped instructions, hook fingerprints and validation scripts stable.
+/.gitattributes text eol=lf
+/.gitignore text eol=lf
+/AGENTS.md text eol=lf
+/README.md text eol=lf
+/CHANGELOG.md text eol=lf
+/release-manifest.json text eol=lf
+/.agents/skills/** text=auto eol=lf
+/docs/** text=auto eol=lf
+/third-party/** text=auto eol=lf
+/optional-skills/** text=auto eol=lf
+/optional-harness/** text=auto eol=lf
+/scripts/*.ps1 text eol=lf
+/scripts/verify-release.py text eol=lf
