@@ -1,5 +1,7 @@
 # Personal Dev Starter v1.4.0
 
+**[使い方・注意点・おすすめの運用方法](docs/operation-guide.md)** ｜ 新規・既存アプリへの導入、スキルの選び方、コピーして使える依頼例、開発ループの停止条件、ハーネスの制約をまとめています。
+
 個人用のアプリ開発テンプレートです。GitHub の **Use this template → Create a new repository** で公開範囲を **Private** にし、新しいリポジトリをクローンして Codex で開きます。初回セットアップは不要です。
 
 通常は「一覧を新しい順に並べてください」のように依頼します。スキルは使いたいときに依頼文で `$名前` を明示します。普段の完了確認は [共通規約](AGENTS.md) に沿って行います。
@@ -60,7 +62,7 @@ python -B -X utf8 ./scripts/verify-release.py
 ./scripts/validate.ps1
 ```
 
-後日の照合用に、同じタグを持つ配布元の Git から ZIP を保存できます。`--zip` では現在の作業ツリーの代わりに、保存した ZIP 内のファイルを同じ版の一覧と照合します。既存アプリのスキル導入状態には [導入先の検査](docs/existing-project.md#導入結果の読み方)を使います。
+後日の照合用に、同じタグを持つ配布元の Git から ZIP を保存できます。`--zip` では保存した ZIP 内のファイルを照合します。下の例は `v1.4.0` タグをチェックアウトした配布元で実行してください。運用ガイドを追加した main と公開時のタグではファイル一覧が異なります。既存アプリのスキル導入状態には [導入先の検査](docs/existing-project.md#導入結果の読み方)を使います。
 
 ```powershell
 git archive --format=zip --output=../starter-v1.4.0.zip v1.4.0
