@@ -1,5 +1,4 @@
 """Exercise static inspection through its CLI from an isolated directory."""
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -8,11 +7,15 @@ import sys
 import tempfile
 import unittest
 
-import gate as g
-
-
 HERE = Path(__file__).resolve().parent
 EXAMPLES = HERE / "examples"
+# Independently verified against gate.py at c16723b. Recheck the fixed checker
+# for each affected rule before changing an expected fingerprint.
+CHECK_SHA256 = {
+    "notes-retain-v1": "eb1058a22189528836aff52037decfbfd3bd9a9df931dae235cec7c5a2000b71",
+    "notes-remove-v1": "a97d73c4663136ba306bd00cc85f3cacc538222c8458145adb815d5a28d63d74",
+    "notes-replace-v1": "b92c91998f49ebaed0417b8fd67a96cad0396594028e5f9a9688a7e26b98660a",
+}
 
 
 class InspectPolicyTests(unittest.TestCase):
@@ -74,11 +77,10 @@ class InspectPolicyTests(unittest.TestCase):
         for policy, answers, operation, rule, direct, expected in cases:
             with self.subTest(rule=rule):
                 report = self.run_cli(0, "--policy", policy, "--answers", answers)
-                fixed_code = g.RULES[rule][3]
                 self.assertEqual(report, {
                     "inspection": "static-policy", "status": "match", "operation": operation,
                     "decisionRule": rule, "directChecks": direct, "expectedAnswers": expected,
-                    "checkSha256": hashlib.sha256(fixed_code.encode("utf-8")).hexdigest(), "problems": [],
+                    "checkSha256": CHECK_SHA256[rule], "problems": [],
                 })
 
     def test_missing_file_and_missing_items(self):
@@ -151,6 +153,22 @@ class InspectPolicyTests(unittest.TestCase):
         answers.write_bytes(valid.ljust(128 * 1024 + 1))
         self.assert_error("input-too-large", "answers", "--policy", policy, "--answers", answers)
 
+    def test_policy_path_count_limit_applies_across_all_groups(self):
+        base = json.loads((EXAMPLES / "migrate.policy.json").read_bytes())
+        groups = {
+            "data": [f"data-{index}.db" for index in range(256)],
+            "protected": base["protected"] + [f"protected-{index}.py" for index in range(254)],
+            "tests": base["tests"] + [f"test-{index}.py" for index in range(255)],
+            "sources": [f"source-{index}.py" for index in range(256)],
+        }
+        answers = EXAMPLES / "migrate.answers.json"
+        policy = self.write_json("path-count.json", base | groups)
+        self.run_cli(0, "--policy", policy, "--answers", answers)
+        for group, paths in groups.items():
+            with self.subTest(group=group):
+                self.write_json("path-count.json", base | groups | {group: paths + ["overflow.py"]})
+                self.assert_error("too-many-paths", "policy", "--policy", policy, "--answers", answers)
+
     def test_nesting_limit(self):
         policy = EXAMPLES / "migrate.policy.json"
         nested = None
@@ -168,6 +186,31 @@ class InspectPolicyTests(unittest.TestCase):
         fifo = self.root / "not-a-file.json"
         os.mkfifo(fifo)
         self.assert_error("not-regular-file", "policy", "--policy", fifo)
+
+    def test_rejects_file_paths_with_a_directory_suffix(self):
+        policy = EXAMPLES / "migrate.policy.json"
+        answers = EXAMPLES / "migrate.answers.json"
+        for suffix in ("/", "/."):
+            with self.subTest(suffix=suffix):
+                self.assert_error("not-regular-file", "policy", "--policy", f"{policy}{suffix}", "--answers", answers)
+                self.assert_error("not-regular-file", "policy", f"--policy={policy}{suffix}", f"--answers={answers}")
+                self.assert_error("not-regular-file", "answers", "--policy", policy, "--answers", f"{answers}{suffix}")
+                self.assert_error("not-regular-file", "answers", f"--policy={policy}", f"--answers={answers}{suffix}")
+
+    def test_rejects_symlinks_to_regular_files(self):
+        policy = EXAMPLES / "migrate.policy.json"
+        answers = EXAMPLES / "migrate.answers.json"
+        policy_link = self.root / "policy-link.json"
+        answers_link = self.root / "answers-link.json"
+        try:
+            policy_link.symlink_to(policy)
+            answers_link.symlink_to(answers)
+        except (NotImplementedError, OSError):
+            self.skipTest("symbolic links unavailable in this environment")
+        self.assert_error("not-regular-file", "policy", "--policy", policy_link, "--answers", answers)
+        self.assert_error("not-regular-file", "policy", f"--policy={policy_link}", f"--answers={answers}")
+        self.assert_error("not-regular-file", "answers", "--policy", policy, "--answers", answers_link)
+        self.assert_error("not-regular-file", "answers", f"--policy={policy}", f"--answers={answers_link}")
 
     def test_rejects_unsupported_arguments_without_echoing_them(self):
         policy = HERE / "policy.example.json"

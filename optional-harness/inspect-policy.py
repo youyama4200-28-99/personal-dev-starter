@@ -1,7 +1,7 @@
 """Inspect the static policy and answer contract without a target checkout."""
 import argparse
 import json
-from pathlib import Path
+import os
 import stat
 import sys
 
@@ -12,6 +12,7 @@ import gate as g
 
 MAX_JSON_BYTES = 128 * 1024
 MAX_JSON_DEPTH = 64
+MAX_POLICY_PATHS = 1024
 
 
 class InputError(Exception):
@@ -66,10 +67,12 @@ def validate_json_value(value, remaining=MAX_JSON_DEPTH):
 
 
 def read_object(path, source):
+    if os.path.basename(path) in ("", ".", ".."):
+        raise InputError("not-regular-file", source)
     try:
-        if not stat.S_ISREG(path.stat().st_mode):
+        if not stat.S_ISREG(os.lstat(path).st_mode):
             raise InputError("not-regular-file", source)
-        with path.open("rb") as stream:
+        with open(path, "rb") as stream:
             data = stream.read(MAX_JSON_BYTES + 1)
     except OSError:
         raise InputError("unreadable-file", source) from None
@@ -119,6 +122,10 @@ def answer_problems(policy, answers, expected):
 
 def inspect_policy(policy_path, answers_path):
     policy = read_object(policy_path, "policy")
+    # Bound the pairwise comparisons that the gate uses to detect path overlaps.
+    path_groups = (policy.get(key) for key in ("data", "protected", "tests", "sources"))
+    if sum(len(group) for group in path_groups if isinstance(group, list)) > MAX_POLICY_PATHS:
+        raise InputError("too-many-paths", "policy")
     try:
         g.policy(policy)
     except g.Block as exc:
@@ -141,8 +148,8 @@ def inspect_policy(policy_path, answers_path):
 
 def main():
     parser = Parser(prog="inspect-policy.py", allow_abbrev=False, description=__doc__)
-    parser.add_argument("--policy", type=Path, action=StoreOnce, required=True)
-    parser.add_argument("--answers", type=Path, action=StoreOnce)
+    parser.add_argument("--policy", action=StoreOnce, required=True)
+    parser.add_argument("--answers", action=StoreOnce)
     try:
         args = parser.parse_args()
         report = inspect_policy(args.policy, args.answers)
