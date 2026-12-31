@@ -59,6 +59,36 @@ if ($LASTEXITCODE) { throw '検査の一致を確認できません' }
 - `check-guardrails.ps1` は現在の作業ツリーとステージを別々に再検査します。例では両方 `PASS / verified` が期待値です。`no-change` は変更がない状態。`approved=false` は承認不要の `operation=none` でも表示されます。
 - フックの `PASS` だけでは直接実行の証拠は揃いません。対象 CLI は終了値をフックに渡さない場合があり、`unknown` と表示されます。JSONL がない対話だけの実行では一致を未確認とし、検査結果と残件を分けます。実行ログの真正性を署名で証明する機能はありません。
 
+## 導入前に回答案を照合する（任意）
+
+移行や復元の回答案が判断規則と合っているか、検証用 Git を作る前に [inspect-policy.py](inspect-policy.py) で確認できます。信頼できる配布元のルートから実行します。Python の標準ライブラリと同梱の [gate.py](gate.py) を使います。対象アプリ、Git、Codex は不要です。
+
+ポリシーと、承認が必要な場合は回答案を、それぞれ 128 KiB 以下の通常の JSON ファイル（UTF-8、BOM 可）で指定します。最上位はオブジェクトとし、オブジェクトや配列の入れ子は最上位を含めて64段までです。同じキーやオプションを重複して指定すると、入力エラーになります。
+
+次の例では、旧属性と重複行を残す回答を移行ポリシーと照合します。
+
+```powershell
+python -B -X utf8 ./optional-harness/inspect-policy.py --policy ./optional-harness/examples/migrate.policy.json --answers ./optional-harness/examples/migrate.answers.json
+```
+
+出力は JSON です。`status` は `match`、`decisionRule` は `notes-retain-v1`、`directChecks` は `check.py` と `change.py` です。`expectedAnswers` は判断規則で想定する回答、`checkSha256` はその規則に対応する固定検査の照合値です。承認が不要な [simple のポリシー](policy.example.json) では `--answers` を省き、この2項目は `null` になります。
+
+ファイルを取り違えた場合も試せます。次は意図的に復元用の回答を渡すため、終了値は 1 になります。
+
+```powershell
+python -B -X utf8 ./optional-harness/inspect-policy.py --policy ./optional-harness/examples/migrate.policy.json --answers ./optional-harness/examples/replace.answers.json
+```
+
+| 終了値 | `status` | 読み方 |
+|---|---|---|
+| 0 | `match` | 規則と回答が一致。または承認不要で回答の指定なし |
+| 1 | `mismatch` | `problems` で見直す項目を確認。上の取り違えでは `legacy` と `duplicates` が不足し、余分な項目が3件 |
+| 2 | `invalid-input` | 引数、読み取り、JSON の形式やキーの重複、ポリシーの定義を確認 |
+
+`answers-required` は回答ファイルの指定漏れ、`unexpected-answers` は不要な指定です。`missing-answer` は項目不足、`invalid-answer` は選択肢外、`different-answer` は選択肢にはあるものの規則と異なる回答を示します。`extra-answers` は余分な項目の件数だけを示します。
+
+**照合は承認や検査の実行を伴いません。** 対象のファイル、配置先、登録状態、作業ツリーやステージは調べません。検査名が出力に含まれるため、共有前に内容を確認してください。本人の判断と規則が違う場合は、回答を機械的に書き換えずに止めます。次の手順で導入時の表示と実際の検査内容を確認し、承認は人が別途行います。
+
 ## 承認付きの例を試す
 
 `simple` と別の新規ディレクトリで行います。既定の [移行ポリシー](examples/migrate.policy.json) は、既存の `read` を維持し、配列を受け取る `migrate` を追加する例です。[回答例](examples/migrate.answers.json) と検査コードを確認し、自分の判断に一致したときだけ人が別の端末で承認します。判断中は対象の Codex セッションを閉じます。
