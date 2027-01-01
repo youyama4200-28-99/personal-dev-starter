@@ -68,3 +68,17 @@ python -B -X utf8 ./scripts/verify-release.py
 git archive --format=zip --output=../starter-v1.4.0.zip v1.4.0
 python -B -X utf8 ./scripts/verify-release.py --zip ../starter-v1.4.0.zip
 ```
+
+### 更新前後の配布一覧を比較する
+
+同じ版名でも登録内容が変わることがあります。新旧の `release-manifest.json` があれば、導入の前に変更範囲を確認できます。旧版の一覧が `../starter-v1.4.0/release-manifest.json` にある場合、新版のルートで Python 3.9 以降を使って実行します。
+
+```powershell
+python -B -X utf8 ./scripts/compare-manifests.py ../starter-v1.4.0/release-manifest.json ./release-manifest.json
+```
+
+JSON の `beforeVersion` と `afterVersion` に版名、`added`・`removed`・`changed` に追加・削除・登録ハッシュが変化したパス、`unchangedCount` に変化のない登録数を出します。各配列はパス順です。改名は削除と追加に分かれます。版名と登録内容が同一なら終了値 `0`、どちらかに差があれば `1`、引数や一覧に問題があれば `2` です。
+
+入力はそれぞれ 2 MiB 以下の UTF-8（BOM 可）の通常ファイルです。`sha256-lf` 形式の小文字 16 進ハッシュを受け付けます。版名は表示可能な文字で構成し、前後に空白があると無効です。`scripts/verify-release.py` の登録が必要で、一覧自身は登録できません。登録パスは `/` 区切りの相対パスです。Windows の予約名や、大文字と小文字の違いだけで同じパスになる登録は無効です。入力が無効な場合、JSON には比較範囲 `manifest-only` と状態 `invalid-input` を出します。
+
+この比較は一覧に登録された情報を読み取ります。取得したファイルの内容を一覧と照合する場合は `verify-release.py` を使ってください。
